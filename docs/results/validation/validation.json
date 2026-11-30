@@ -1,0 +1,55 @@
+{
+  "skidpad": [
+    {
+      "radius_m": 30.0,
+      "ocp_speed": 24.341477247988642,
+      "steady_state_nlp_speed": 24.346437039835877,
+      "point_mass_bound": 25.061509696997163
+    },
+    {
+      "radius_m": 50.0,
+      "ocp_speed": 33.96872289671821,
+      "steady_state_nlp_speed": 33.973525152255526,
+      "point_mass_bound": 35.01785258978626
+    },
+    {
+      "radius_m": 80.0,
+      "ocp_speed": 49.475838935768635,
+      "steady_state_nlp_speed": 49.48159011566574,
+      "point_mass_bound": 51.3921574382108
+    }
+  ],
+  "reintegration": {
+    "max_scaled_state_error": [
+      3.4743512820512025e-06,
+      0.0001316133067636588,
+      0.00015407712943787955,
+      0.00020402422499934402,
+      0.0035385889163835893
+    ],
+    "lap_time_collocation_s": 21.141226056964687,
+    "lap_time_integrated_s": 21.14119156673991
+  },
+  "mesh": [
+    {
+      "ds": 10.0,
+      "lap_time_s": 21.195777874102216,
+      "iterations": 122
+    },
+    {
+      "ds": 5.0,
+      "lap_time_s": 21.141226056964687,
+      "iterations": 239
+    },
+    {
+      "ds": 2.5,
+      "lap_time_s": 21.1204650399797,
+      "iterations": 504
+    },
+    {
+      "ds": 1.25,
+      "lap_time_s": 21.110156230764606,
+      "iterations": 1055
+    }
+  ]
+}

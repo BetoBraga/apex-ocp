@@ -1,0 +1,59 @@
+{
+  "lap_time_s": 81.99036086125226,
+  "rows": [
+    {
+      "label": "+10 kg mass",
+      "param": "mass",
+      "step": 10.0,
+      "envelope_s": 0.24455989936028444,
+      "per_unit_s": 0.024455989936028443,
+      "finite_diff_s": 0.24750437504809497,
+      "converged": true
+    },
+    {
+      "label": "+10 kW power",
+      "param": "power",
+      "step": 10000.0,
+      "envelope_s": -0.21049578281219997,
+      "per_unit_s": -2.1049578281219996e-05,
+      "finite_diff_s": -0.2108380043856286,
+      "converged": true
+    },
+    {
+      "label": "+5 % downforce",
+      "param": "ClA",
+      "step": 0.22999999999999998,
+      "envelope_s": -0.5641448507825928,
+      "per_unit_s": -2.4528036990547517,
+      "finite_diff_s": -0.564917821103684,
+      "converged": true
+    },
+    {
+      "label": "+5 % drag",
+      "param": "CdA",
+      "step": 0.0625,
+      "envelope_s": 0.4771489679958364,
+      "per_unit_s": 7.634383487933382,
+      "finite_diff_s": 0.4774420587219339,
+      "converged": true
+    },
+    {
+      "label": "+1 % tyre grip",
+      "param": "mu_scale",
+      "step": 0.01,
+      "envelope_s": -0.2798113473188777,
+      "per_unit_s": -27.98113473188777,
+      "finite_diff_s": -0.2796996002916856,
+      "converged": true
+    },
+    {
+      "label": "+1 pt front aero balance",
+      "param": "aero_f",
+      "step": 0.01,
+      "envelope_s": 0.16249633511322958,
+      "per_unit_s": 16.24963351132296,
+      "finite_diff_s": 0.16326566331656522,
+      "converged": true
+    }
+  ]
+}

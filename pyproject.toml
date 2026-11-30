@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lapopt"
+version = "0.1.0"
+description = "Minimum-lap-time optimal control for a Formula 1 car: Pacejka tyres, load transfer, CasADi + IPOPT."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Roberto Braga" }]
+dependencies = [
+  "casadi>=3.6",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "matplotlib>=3.8",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10"]
+
+[project.scripts]
+lapopt = "lapopt.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lapopt"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]
+# typer declares options through call defaults; single-letter physics names (B, C, E, L, N)
+extend-ignore = ["B008", "N802", "N803", "N806", "N815", "N816", "RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+strict = false
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=lapopt --cov-report=term-missing"
+markers = [
+  "network: tests that download public data (deselect with -m 'not network')",
+  "slow: full-size problems",
+]
+
+# casadi's bundled stubs do not model mixing MX and SX expressions or untyped option dicts,
+# which symbolic transcription code does constantly
+[[tool.mypy.overrides]]
+module = ["lapopt.ocp", "lapopt.model", "lapopt.validate"]
+disable_error_code = ["call-overload", "assignment", "dict-item", "arg-type", "operator", "index", "misc"]

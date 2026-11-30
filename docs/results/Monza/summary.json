@@ -1,0 +1,35 @@
+{
+  "track": "Monza",
+  "length_m": 5783.42,
+  "intervals": 1157,
+  "lap_time_s": 81.9904,
+  "regularisation_s": 0.03596,
+  "top_speed_kph": 341.6,
+  "min_speed_kph": 75.7,
+  "max_lateral_g": 3.92,
+  "max_braking_g": 6.72,
+  "solver_status": "Solve_Succeeded",
+  "iterations": 487,
+  "solve_time_s": 137.9,
+  "telemetry": {
+    "lap": "NOR 2024 Italian Grand Prix Qualifying L11",
+    "lap_time_real_s": 79.327,
+    "speed_rmse_kph": 13.49,
+    "speed_correlation": 0.9843,
+    "top_speed_real_kph": 347.0,
+    "min_speed_real_kph": 73.2,
+    "alignment_shift_m": -26.0,
+    "identified_power_kw": 531.9,
+    "identified_power_ci_kw": [
+      516.3,
+      547.6
+    ],
+    "identified_cda_m2": 0.894,
+    "identified_cda_ci_m2": [
+      0.847,
+      0.941
+    ],
+    "identification_samples": 190
+  },
+  "qss_centreline_lap_time_s": 89.62
+}
