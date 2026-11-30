@@ -1,9 +1,9 @@
-# lapopt
+# apex-ocp
 
 **Minimum-lap-time optimal control for a Formula 1 car: the fastest possible lap on a real
 circuit, solved as one large nonlinear program.**
 
-[![CI](https://github.com/BetoBraga/lapopt/actions/workflows/ci.yml/badge.svg)](https://github.com/BetoBraga/lapopt/actions/workflows/ci.yml)
+[![CI](https://github.com/BetoBraga/apex-ocp/actions/workflows/ci.yml/badge.svg)](https://github.com/BetoBraga/apex-ocp/actions/workflows/ci.yml)
 
 Given a circuit and a car, `lapopt` finds the racing line, the speed profile and the
 steering, throttle and brake inputs that minimise lap time, subject to the vehicle dynamics,
