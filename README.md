@@ -92,7 +92,9 @@ already slightly oversteer-limited, so moving downforce forward costs time.
 Car power and drag are the two numbers teams guard most closely, but they leave a fingerprint
 in public telemetry. On full-throttle straights the longitudinal equation is linear in them:
 
-$$ m\,\dot v + c_{rr}\left(mg + \tfrac12\rho C_LA\,v^2\right) = P\cdot\frac{1}{v} \;-\; C_DA\cdot\tfrac12\rho v^2 $$
+```math
+m\,\dot v + c_{rr}\left(mg + \tfrac12\rho C_LA\,v^2\right) = P\cdot\frac{1}{v} \;-\; C_DA\cdot\tfrac12\rho v^2
+```
 
 so ordinary least squares on Norris' pole lap (speed smoothed with a Savitzky-Golay filter,
 190 samples above 180 km/h at full throttle) gives:
@@ -121,7 +123,7 @@ Re-solving Monza with the calibrated car is instructive:
 The straights now match better (higher correlation) but the lap gets *slower*, because the
 calibration removed power and nothing gave back the corner speed. That isolates the remaining
 gap: it is in the corners, so downforce and tyre grip are the next parameters to identify,
-which needs lateral data (for example the envelope of $a_y$ against speed from car position
+which needs lateral data (for example the envelope of $`a_y`$ against speed from car position
 data). Calibrating two parameters on the straights and seeing the error move to where the
 model says it should is a better validation than fitting everything at once to hit the lap
 time.
@@ -132,84 +134,84 @@ time.
 
 Circuits come from the [TUMFTM racetrack-database](https://github.com/TUMFTM/racetrack-database)
 (centreline plus left and right widths, about every 5 m). The car's position is described
-relative to the centreline by the arc length $s$ and the lateral offset $n$ (positive to the
-left); its heading relative to the centreline is $\xi$. Everything the dynamics need from the
-track is the centreline curvature $\kappa(s)$ and the widths $w_l(s), w_r(s)$.
+relative to the centreline by the arc length $`s`$ and the lateral offset $`n`$ (positive to the
+left); its heading relative to the centreline is $`\xi`$. Everything the dynamics need from the
+track is the centreline curvature $`\kappa(s)`$ and the widths $`w_l(s), w_r(s)`$.
 
 Curvature is a second derivative of measured points, so it is noisy. The centreline is fitted
 with a periodic cubic smoothing spline (allowed RMS deviation 0.5 m), re-parametrised by arc
-length, and $\kappa = (x'y'' - y'x'')/(x'^2 + y'^2)^{3/2}$ is evaluated on the spline. Without
+length, and $`\kappa = (x'y'' - y'x'')/(x'^2 + y'^2)^{3/2}`$ is evaluated on the spline. Without
 this the optimiser exploits curvature noise.
 
 ### 2. Vehicle: dynamic single-track model with load transfer
 
-States $x = (v, \beta, \omega, n, \xi)$: speed, side-slip angle, yaw rate, lateral offset and
-relative heading. Controls $u = (\delta, F_d, F_b)$: steering angle, rear drive force
-$\ge 0$ and total brake force $\le 0$, split by the brake bias $b$. With body-frame force
+States $`x = (v, \beta, \omega, n, \xi)`$: speed, side-slip angle, yaw rate, lateral offset and
+relative heading. Controls $`u = (\delta, F_d, F_b)`$: steering angle, rear drive force
+$`\ge 0`$ and total brake force $`\le 0`$, split by the brake bias $`b`$. With body-frame force
 resultants
 
-$$
+```math
 \begin{aligned}
 F_X &= F_{x,r} + F_{x,f}\cos\delta - F_{y,f}\sin\delta - F_{\text{drag}} \\
 F_Y &= F_{y,r} + F_{x,f}\sin\delta + F_{y,f}\cos\delta \\
 M_Z &= l_f\,(F_{x,f}\sin\delta + F_{y,f}\cos\delta) - l_r\,F_{y,r}
 \end{aligned}
-$$
+```
 
 the equations of motion are
 
-$$
+```math
 \dot v = \frac{F_X\cos\beta + F_Y\sin\beta}{m},\qquad
 \dot\beta = \frac{-F_X\sin\beta + F_Y\cos\beta}{m v} - \omega,\qquad
 \dot\omega = \frac{M_Z}{I_z}
-$$
+```
 
-$$
+```math
 \dot s = \frac{v\cos(\xi+\beta)}{1 - n\kappa(s)},\qquad
 \dot n = v\sin(\xi+\beta),\qquad
 \dot\xi = \omega - \kappa(s)\,\dot s .
-$$
+```
 
-Aerodynamics: downforce $C_LA\,q$ split by the aero balance, drag $C_DA\,q$ with
-$q = \tfrac12\rho v^2$, plus rolling resistance.
+Aerodynamics: downforce $`C_LA\,q`$ split by the aero balance, drag $`C_DA\,q`$ with
+$`q = \tfrac12\rho v^2`$, plus rolling resistance.
 
 **Wheel loads.** Each axle is a pair of wheels that share the axle's slip angle but carry
 their own load:
 
-$$
+```math
 F_{z,f} = mg\frac{l_r}{L} - m a_x\frac{h}{L} + a_f\,C_LA\,q,\qquad
 \Delta F_{z,f} = \lambda_f\,\frac{m a_y h}{t_f}
-$$
+```
 
-(and the same at the rear with $1-\lambda_f$), where $\lambda_f$ is the front share of roll
-stiffness. Inner and outer wheels get $F_{z}/2 \mp \Delta F_z$. Because the tyre's friction
+(and the same at the rear with $`1-\lambda_f`$), where $`\lambda_f`$ is the front share of roll
+stiffness. Inner and outer wheels get $`F_{z}/2 \mp \Delta F_z`$. Because the tyre's friction
 coefficient drops with load (below), lateral load transfer costs axle grip, which is the main
 effect a full two-track model adds for lap-time purposes.
 
 Wheel loads depend on the accelerations, which depend on the tyre forces, which depend on the
-wheel loads. Rather than iterating, $a_x, a_y$ are added to the NLP as **algebraic variables**
-$z$ with the consistency constraint $z = (F_X, F_Y)/m$. The model is a semi-explicit DAE and
+wheel loads. Rather than iterating, $`a_x, a_y`$ are added to the NLP as **algebraic variables**
+$`z`$ with the consistency constraint $`z = (F_X, F_Y)/m`$. The model is a semi-explicit DAE and
 the solver resolves the loop.
 
 ### 3. Tyres: Pacejka Magic Formula with load sensitivity
 
-$$
+```math
 F_y = D\sin\!\Big(C\arctan\big(B\alpha - E\,(B\alpha - \arctan B\alpha)\big)\Big),\qquad
 D = \mu(F_z)\,F_z,\qquad
 \mu(F_z) = \mu_0\Big(1 + d_\mu\frac{F_z - F_{z0}}{F_{z0}}\Big)
-$$
+```
 
-with slip angles $\alpha_f = \delta - \arctan\frac{v\sin\beta + l_f\omega}{v\cos\beta}$ and
-$\alpha_r = -\arctan\frac{v\sin\beta - l_r\omega}{v\cos\beta}$. Combined slip is handled with
-a friction ellipse at every wheel, $(F_x/\mu F_z)^2 + (F_y/\mu F_z)^2 \le 1$, so braking or
+with slip angles $`\alpha_f = \delta - \arctan\frac{v\sin\beta + l_f\omega}{v\cos\beta}`$ and
+$`\alpha_r = -\arctan\frac{v\sin\beta - l_r\omega}{v\cos\beta}`$. Combined slip is handled with
+a friction ellipse at every wheel, $`(F_x/\mu F_z)^2 + (F_y/\mu F_z)^2 \le 1`$, so braking or
 traction eats into the lateral force available.
 
 ### 4. The optimal control problem
 
 Time is not a good independent variable when the final time is the objective, so the problem
-is posed in the **spatial domain**: $dx/ds = \dot x/\dot s$ and the lap time is an integral.
+is posed in the **spatial domain**: $`dx/ds = \dot x/\dot s`$ and the lap time is an integral.
 
-$$
+```math
 \begin{aligned}
 \min_{x(\cdot),\,u(\cdot),\,z(\cdot)}\quad & T = \int_0^{S}\frac{1-n\kappa}{v\cos(\xi+\beta)}\,ds
 \;+\; \text{small rate penalties on } \delta, F_d, F_b \\
@@ -218,25 +220,25 @@ $$
 & -w_r(s) + \tfrac{b}{2} \le n(s) \le w_l(s) - \tfrac{b}{2}, \qquad F_{z,ij} \ge 300\ \text{N} \\
 & x(0) = x(S),\; u(0) = u(S) \qquad \text{(periodic: a flying lap)}
 \end{aligned}
-$$
+```
 
 ### 5. Transcription: direct collocation
 
-The lap is split into $N$ intervals of length $h$ (5 m by default). On each interval the state
-is a degree-3 polynomial through the Legendre-Gauss points $\tau_j$; the controls and the
-algebraic variables are constant per interval. With the Lagrange basis $\ell_r$ the dynamics
+The lap is split into $`N`$ intervals of length $`h`$ (5 m by default). On each interval the state
+is a degree-3 polynomial through the Legendre-Gauss points $`\tau_j`$; the controls and the
+algebraic variables are constant per interval. With the Lagrange basis $`\ell_r`$ the dynamics
 become algebraic equations at the collocation points,
 
-$$
+```math
 \sum_{r=0}^{3}\dot\ell_r(\tau_j)\,X_{k,r} = h\,f(X_{k,j}, U_k, Z_k, \kappa_{k,j}),\qquad j = 1,2,3,
-$$
+```
 
-continuity is $X_{k+1,0} = \sum_r \ell_r(1)X_{k,r}$ and the lap time is the Gauss quadrature
-$\sum_k\sum_j w_j\,h\,\dot s^{-1}(X_{k,j})$. Implementation details that matter in practice:
+continuity is $`X_{k+1,0} = \sum_r \ell_r(1)X_{k,r}`$ and the lap time is the Gauss quadrature
+$`\sum_k\sum_j w_j\,h\,\dot s^{-1}(X_{k,j})`$. Implementation details that matter in practice:
 
 * every variable and constraint is **scaled** to order one (speed by 50 m/s, forces by 10 kN,
   side slip by 0.05 rad, ...); IPOPT's convergence depends on it,
-* the interval is built once as a symbolic CasADi function and **mapped** over all $N$
+* the interval is built once as a symbolic CasADi function and **mapped** over all $`N`$
   intervals, then expanded to scalar expressions, so building and differentiating a 29 000
   variable problem takes well under a minute,
 * the **warm start** comes from the QSS point-mass solver below run on the centreline, so the
@@ -247,21 +249,21 @@ $\sum_k\sum_j w_j\,h\,\dot s^{-1}(X_{k,j})$. Implementation details that matter 
 ### 6. Baseline: quasi-steady-state point mass
 
 `lapopt.qss` is the classic lap simulator: on a fixed path compute the cornering-limited
-speed $v^2|\kappa| = a_{y,\max}(v)$, sweep forward with the traction/power limit and backward
+speed $`v^2|\kappa| = a_{y,\max}(v)`$, sweep forward with the traction/power limit and backward
 with the braking limit inside a g-g ellipse, take the minimum. It shares the tyre and aero
 parameters. On the Monza centreline it gives 89.6 s: following the centreline instead of using
 the track width costs more than 7 s, which shows how much of lap time is the racing line.
 
 ### 7. Sensitivities from the multipliers
 
-At a KKT point $(w^*, \lambda^*)$ of $\min_w f(w,p)$ s.t. $g(w,p)$, the derivative of the
+At a KKT point $`(w^*, \lambda^*)`$ of $`\min_w f(w,p)`$ s.t. $`g(w,p)`$, the derivative of the
 optimal value with respect to a parameter is
 
-$$
+```math
 \frac{dT^*}{dp} = \frac{\partial}{\partial p}\Big[f(w^*,p) + \lambda^{*\top} g(w^*,p)\Big]
-$$
+```
 
-with $w^*$ and $\lambda^*$ held fixed (envelope theorem). Mass, power, $C_LA$, $C_DA$, aero
+with $`w^*`$ and $`\lambda^*`$ held fixed (envelope theorem). Mass, power, $`C_LA`$, $`C_DA`$, aero
 balance and a tyre grip scale are kept **symbolic** in the NLP, so this is one extra function
 evaluation, and changing them later needs no rebuild (re-solves warm start from the previous
 optimum and take a few dozen iterations).
@@ -275,7 +277,9 @@ and the test suite check the solver in layers:
 steady state. With an idealised car (no drag, no load sensitivity, aero balance equal to the
 weight distribution) the point mass has a closed-form limit
 
-$$ v_{\max} = \sqrt{\frac{\mu g R}{1 - \mu\rho C_LA R / 2m}} $$
+```math
+v_{\max} = \sqrt{\frac{\mu g R}{1 - \mu\rho C_LA R / 2m}}
+```
 
 and the full model's maximum steady-state speed can be found with a separate, tiny NLP that
 shares the equations but none of the collocation code.
@@ -316,7 +320,7 @@ with the parameter uncertainty, and the reason 5 m is the default.
 above), also enforced in the tests.
 
 **5. Unit tests** for each layer: spline curvature on a circle and an ellipse against the
-analytical values, Magic Formula peak and cornering stiffness ($BCD$), wheel loads summing to
+analytical values, Magic Formula peak and cornering stiffness ($`BCD`$), wheel loads summing to
 weight plus downforce, the QSS forward sweep against an ODE integration, collocation weights
 exact for polynomials, power and drag identification recovering known parameters from
 synthetic noisy telemetry, and the CLI end to end.
